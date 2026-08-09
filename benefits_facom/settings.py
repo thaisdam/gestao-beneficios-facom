@@ -244,7 +244,7 @@ JAZZMIN_SETTINGS = {
         "admin.LogEntry": "fas fa-history",
         "benefits.Benefit": "fas fa-gift",
         "benefits.Beneficiary": "fa-solid fa-user-tag",
-        "benefits.Cost_center": "fa-solid fa-dollar-sign",
+        "benefits.CostCenter": "fa-solid fa-dollar-sign",
         "benefits.Source": "fa-solid fa-receipt", 
         "benefits.Concession": "fa-solid fa-list-check",
     },
