@@ -1,0 +1,21 @@
+# Ambiente Virtual
+.venv/
+venv/
+env/
+
+# Banco de Dados
+*.sqlite3
+db.sqlite3
+
+# Cache do Python
+__pycache__/
+*.pyc
+
+# Pasta de estáticos coletados
+staticfiles/
+
+# Arquivos do VS Code (opcional, mas recomendado)
+.vscode/
+
+# Arquivos de log
+*.log
