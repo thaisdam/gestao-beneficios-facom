@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.validators import MinValueValidator
 
 class Benefit(models.Model):
     type_benefit = models.CharField(max_length=100, verbose_name='Tipo de Benefício')
@@ -69,7 +70,7 @@ class Concession(models.Model):
     cost_center = models.ForeignKey(CostCenter, on_delete=models.CASCADE, verbose_name='Centro de Custo')
     source = models.ForeignKey(Source, on_delete=models.CASCADE, verbose_name='Fonte de Recursos')
     date_concession = models.DateField(verbose_name='Data da Concessão')
-    value = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='Valor da Concessão')
+    value = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0.01)], verbose_name='Valor da Concessão')
     class Meta:
         verbose_name = 'Concessão'
         verbose_name_plural = 'Concessões'

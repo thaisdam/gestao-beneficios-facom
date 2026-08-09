@@ -1,4 +1,5 @@
 import csv
+from django.core.paginator import Paginator
 from django.http import HttpResponse
 from django.shortcuts import render
 from .models import Concession, Benefit, CostCenter, Source
@@ -40,13 +41,24 @@ def concession_list_public(request):
     if request.GET.get('export') == 'csv':
         return export_concessions_to_csv(concessions)
 
+    # Pagination
+    paginator = Paginator(concessions, 10)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    # Clean query string for pagination links
+    query_dict = request.GET.copy()
+    if 'page' in query_dict:
+        del query_dict['page']
+    query_string = query_dict.urlencode()
+
     return render(request, 'concessions/public_list.html', {
-        'concessions': concessions,
-        # 'query': query, # Removed as per discussion
+        'page_obj': page_obj,
+        'query_string': query_string,
         'beneficios': Benefit.objects.all(),
         'centros_custo': CostCenter.objects.all(),
-        'fontes_recurso': Source.objects.all(), # Corrected context variable name
-        'request': request, # Good practice for retaining filter states in template
+        'fontes_recurso': Source.objects.all(),
+        'request': request,
     })
 
 def export_concessions_to_csv(concessions):
