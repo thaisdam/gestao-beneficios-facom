@@ -19,3 +19,6 @@ staticfiles/
 
 # Arquivos de log
 *.log
+
+# Variáveis de ambiente
+.env
