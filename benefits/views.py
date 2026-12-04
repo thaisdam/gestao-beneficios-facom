@@ -1,10 +1,8 @@
-import csv
 from django.core.paginator import Paginator
-from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils.dateparse import parse_date
+from .exports import export_concessions_to_csv
 from .models import Concession, Benefit, CostCenter, Source
-from django.db.models import Q # Keep Q just in case you decide to add a general search later
 
 
 def _parse_date(value):
@@ -80,36 +78,6 @@ def concession_list_public(request):
         'fontes_recurso': Source.objects.all(),
         'request': request,
     })
-
-def export_concessions_to_csv(concessions):
-    response = HttpResponse(content_type='text/csv; charset=utf-8')
-    response['Content-Disposition'] = 'attachment; filename="concessoes.csv"'
-
-    response.write('\ufeff')
-
-    writer = csv.writer(response, delimiter=';')
-    
-    
-    writer.writerow([
-        'Beneficiário',
-        'Benefício',
-        'Centro de Custo',
-        'Fonte de Recurso',
-        'Data',
-        'Valor'
-    ])
-
-    for c in concessions:
-        writer.writerow([
-            c.beneficiary.name,
-            c.benefit.type_benefit,
-            c.cost_center.name,
-            c.source.name,
-            c.date_concession.strftime('%d/%m/%Y'),
-            f'{c.value:.2f}'.replace('.', ','), # Format for Brazilian currency with comma
-        ])
-
-    return response
 
 
 

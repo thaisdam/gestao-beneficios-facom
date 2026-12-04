@@ -1,6 +1,5 @@
-import csv
-from django.http import HttpResponse
 from django.contrib import admin
+from .exports import export_concessions_to_csv
 from .models import Benefit, Beneficiary, CostCenter, Concession, Source
 
 
@@ -39,23 +38,9 @@ class ConcessionAdmin(admin.ModelAdmin):
 
 
     def export_to_csv(self, request, queryset):
-        response = HttpResponse(content_type='text/csv')
-        response['Content-Disposition'] = 'attachment; filename="concessions.csv"'
-
-        writer = csv.writer(response)
-        writer.writerow(['Beneficiário', 'Benefício', 'Centro de Custo', 'Data da Concessão', 'Valor', 'Fonte'])
-
-        for concession in queryset:
-            writer.writerow([
-                concession.beneficiary.name,
-                concession.benefit.type_benefit,
-                concession.cost_center.name,
-                concession.date_concession.strftime('%d/%m/%Y'),
-                f'{concession.value:.2f}',
-                concession.source.name
-            ])
-
-        return response
+        return export_concessions_to_csv(
+            queryset.select_related('beneficiary', 'benefit', 'cost_center', 'source')
+        )
 
     export_to_csv.short_description = 'Exportar concessões para CSV'
     actions = [export_to_csv]

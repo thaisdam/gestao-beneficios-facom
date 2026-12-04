@@ -34,9 +34,7 @@ SECRET_KEY = env('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env('DEBUG')
 
-#ALLOWED_HOSTS = []
-#ALLOWED_HOSTS = ['*']
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '192.168.100.209']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
 
 # Application definition
@@ -136,10 +134,6 @@ STATICFILES_DIRS = [BASE_DIR / "benefits/static"]
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-LOGIN_URL = '/login/'
-LOGIN_EXEMPT_URLS = [r'^concessoes/$']
-
-
 
 JAZZMIN_SETTINGS = {
     # title of the window (Will default to current_admin_site.site_title if absent or None)
@@ -191,7 +185,7 @@ JAZZMIN_SETTINGS = {
         #{"name": "Home",  "url": "admin:index", "permissions": ["auth.view_user"]},
 
         # external url that opens in a new window (Permissions can be added)
-        {"name": "Documentação", "url": "https://github.com/thaisdam/sgb", "new_window": True},
+        {"name": "Documentação", "url": "https://github.com/thaisdam/gestao-beneficios-facom", "new_window": True},
 
         # model admin to link to (Permissions checked against model) link dos usuarios na barra superior
        # {"model": "auth.User"},
@@ -324,6 +318,5 @@ JAZZMIN_UI_TWEAKS = {
         "danger": "btn-outline-danger",
         "success": "btn-outline-success"
     },
-    "language_chooser": True,
     "actions_sticky_top": True
 }

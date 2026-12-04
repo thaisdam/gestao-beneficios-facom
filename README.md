@@ -91,9 +91,7 @@ Siga os passos abaixo para rodar o projeto localmente:
 3. **Instale as dependências:**
    ```bash
    pip install -r requirements.txt
-   pip install django-jazzmin
    ```
-   *(Obs.: garanta que o pacote `django-jazzmin` esteja instalado no ambiente virtual, pois é utilizado no `INSTALLED_APPS`.)*
 
 4. **Configure as variáveis de ambiente:**
    Crie um arquivo `.env` na raiz do projeto (junto ao `manage.py`) com o conteúdo abaixo:

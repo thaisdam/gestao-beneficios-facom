@@ -1,8 +1,11 @@
 from datetime import date
 from decimal import Decimal
-from django.test import TestCase
-from .models import Benefit, Beneficiary, CostCenter, Source, Concession
+from django.contrib.admin.sites import AdminSite
+from django.core.exceptions import ValidationError
+from django.test import RequestFactory, TestCase
 from django.urls import reverse
+from .admin import ConcessionAdmin
+from .models import Benefit, Beneficiary, CostCenter, Source, Concession
 
 class BenefitModelTest(TestCase):
     def test_benefit_creation(self):
@@ -72,3 +75,40 @@ class PublicViewTest(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Maria Souza')
+
+    def test_concession_public_csv_export(self):
+        response = self.client.get(
+            reverse('concession_public_list'),
+            {'export': 'csv'},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'text/csv; charset=utf-8')
+        body = response.content.decode('utf-8-sig')
+        self.assertIn('Beneficiário;Benefício;Centro de Custo;Fonte de Recurso;Data;Valor', body)
+        self.assertIn('Maria Souza;Auxílio;FACOM;PROAE;10/05/2026;150,00', body)
+
+    def test_concession_rejects_non_positive_value(self):
+        for invalid_value in (Decimal('0.00'), Decimal('-10.00')):
+            concession = Concession(
+                beneficiary=self.beneficiary,
+                benefit=self.benefit,
+                cost_center=self.cost_center,
+                source=self.source,
+                date_concession=date(2026, 5, 10),
+                value=invalid_value,
+            )
+            with self.assertRaises(ValidationError):
+                concession.full_clean()
+
+    def test_admin_export_to_csv_matches_public_format(self):
+        model_admin = ConcessionAdmin(Concession, AdminSite())
+        request = RequestFactory().get('/sistema/benefits/concession/')
+        response = model_admin.export_to_csv(request, Concession.objects.all())
+        body = response.content.decode('utf-8-sig')
+        self.assertIn('Beneficiário;Benefício;Centro de Custo;Fonte de Recurso;Data;Valor', body)
+        self.assertIn('Maria Souza;Auxílio;FACOM;PROAE;10/05/2026;150,00', body)
+
+    def test_admin_requires_authentication(self):
+        response = self.client.get('/sistema/')
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/sistema/login/', response.url)
